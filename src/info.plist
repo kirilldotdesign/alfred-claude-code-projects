@@ -53,7 +53,7 @@
 	<key>createdby</key>
 	<string>Kirill Lorenz</string>
 	<key>description</key>
-	<string>Fuzzy-find a project folder and start Claude Code in a new Ghostty window</string>
+	<string>Fuzzy-find a project folder and start Claude Code in a new Ghostty or Rex window</string>
 	<key>name</key>
 	<string>Claude Code Projects</string>
 	<key>objects</key>
@@ -134,12 +134,14 @@
 	<key>readme</key>
 	<string>Type the keyword (default: ccp) plus a few letters to fuzzy-search the top-level folders of your projects folder. Folders containing CLAUDE.md or .claude/ rank higher.
 
-↩ — new Ghostty window in the folder, runs claude
+↩ — new terminal window in the folder, runs claude
 ⌥↩ — same, but claude --continue (resume last session)
-⌃↩ — new Ghostty window in the folder, without Claude
+⌃↩ — new terminal window in the folder, without Claude
 ⌘↩ — reveal the folder in Finder
 
-Requirements: Ghostty 1.3 or newer and the claude CLI on your PATH. (Older Ghostty: the workflow falls back to ⌘N via System Events and then needs Accessibility permission for Alfred.)</string>
+Terminal: choose Ghostty or Rex in the workflow configuration.
+
+Requirements: the claude CLI on your PATH, plus Ghostty 1.3 or newer or Rex 1.0 or newer. (Older Ghostty: the workflow falls back to ⌘N via System Events and then needs Accessibility permission for Alfred.) With Rex, each project window becomes a Rex session named after the folder.</string>
 	<key>uidata</key>
 	<dict>
 		<key>5B7A2C11-1A2B-4C3D-9E4F-000000000001</key>
@@ -201,13 +203,39 @@ Requirements: Ghostty 1.3 or newer and the claude CLI on your PATH. (Older Ghost
 			<key>variable</key>
 			<string>PROJECTS_DIR</string>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>ghostty</string>
+				<key>pairs</key>
+				<array>
+					<array>
+						<string>Ghostty</string>
+						<string>ghostty</string>
+					</array>
+					<array>
+						<string>Rex</string>
+						<string>rex</string>
+					</array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>Terminal app that opens the project window</string>
+			<key>label</key>
+			<string>Terminal</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>TERMINAL</string>
+		</dict>
 	</array>
 	<key>variables</key>
 	<dict/>
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.2</string>
+	<string>1.3</string>
 	<key>webaddress</key>
 	<string>https://github.com/kirilldotdesign/alfred-claude-code-projects</string>
 </dict>

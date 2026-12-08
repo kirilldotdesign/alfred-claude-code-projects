@@ -49,11 +49,54 @@
 				<false/>
 			</dict>
 		</array>
+		<key>5B7A2C11-1A2B-4C3D-9E4F-000000000003</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>5B7A2C11-1A2B-4C3D-9E4F-000000000002</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+			<dict>
+				<key>destinationuid</key>
+				<string>5B7A2C11-1A2B-4C3D-9E4F-000000000002</string>
+				<key>modifiers</key>
+				<integer>1048576</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+			<dict>
+				<key>destinationuid</key>
+				<string>5B7A2C11-1A2B-4C3D-9E4F-000000000002</string>
+				<key>modifiers</key>
+				<integer>524288</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+			<dict>
+				<key>destinationuid</key>
+				<string>5B7A2C11-1A2B-4C3D-9E4F-000000000002</string>
+				<key>modifiers</key>
+				<integer>262144</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
 	</dict>
 	<key>createdby</key>
 	<string>Kirill Lorenz</string>
 	<key>description</key>
-	<string>Fuzzy-find a project folder and start Claude Code in a new Ghostty or Rex window</string>
+	<string>Fuzzy-find a project folder and start Claude Code in a new Ghostty window or Rex session</string>
 	<key>name</key>
 	<string>Claude Code Projects</string>
 	<key>objects</key>
@@ -130,18 +173,69 @@
 			<key>version</key>
 			<integer>2</integer>
 		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<false/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>0</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<true/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>0</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>{var:keyword_rex}</string>
+				<key>queuedelaycustom</key>
+				<integer>3</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string></string>
+				<key>script</key>
+				<string>/usr/bin/python3 filter.py "$1" rex</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>Type letters of the project folder</string>
+				<key>title</key>
+				<string>Open Claude Code project in Rex</string>
+				<key>type</key>
+				<integer>0</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>5B7A2C11-1A2B-4C3D-9E4F-000000000003</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
 	</array>
 	<key>readme</key>
-	<string>Type the keyword (default: ccp) plus a few letters to fuzzy-search the top-level folders of your projects folder. Folders containing CLAUDE.md or .claude/ rank higher.
+	<string>Two keywords, one per terminal (both configurable):
+• ccp + letters → new Ghostty window
+• ccr + letters → new Rex session named after the folder (shown in the Rex window you used last; all projects are listed with their status in the Rex sidebar)
 
-↩ — new terminal window in the folder, runs claude
+The search covers the top-level folders of your projects folder. Folders containing CLAUDE.md or .claude/ rank higher.
+
+↩ — open the folder and run claude
 ⌥↩ — same, but claude --continue (resume last session)
-⌃↩ — new terminal window in the folder, without Claude
+⌃↩ — open the folder without Claude
 ⌘↩ — reveal the folder in Finder
 
-Terminal: choose Ghostty or Rex in the workflow configuration.
-
-Requirements: the claude CLI on your PATH, plus Ghostty 1.3 or newer or Rex 1.0 or newer. (Older Ghostty: the workflow falls back to ⌘N via System Events and then needs Accessibility permission for Alfred.) With Rex, each project window becomes a Rex session named after the folder.</string>
+Requirements: the claude CLI on your PATH, plus Ghostty 1.3 or newer and/or Rex 1.0 or newer. (Older Ghostty: the workflow falls back to ⌘N via System Events and then needs Accessibility permission for Alfred.)</string>
 	<key>uidata</key>
 	<dict>
 		<key>5B7A2C11-1A2B-4C3D-9E4F-000000000001</key>
@@ -157,6 +251,13 @@ Requirements: the claude CLI on your PATH, plus Ghostty 1.3 or newer or Rex 1.0 
 			<integer>300</integer>
 			<key>ypos</key>
 			<integer>40</integer>
+		</dict>
+		<key>5B7A2C11-1A2B-4C3D-9E4F-000000000003</key>
+		<dict>
+			<key>xpos</key>
+			<integer>40</integer>
+			<key>ypos</key>
+			<integer>170</integer>
 		</dict>
 	</dict>
 	<key>userconfigurationconfig</key>
@@ -174,13 +275,34 @@ Requirements: the claude CLI on your PATH, plus Ghostty 1.3 or newer or Rex 1.0 
 				<true/>
 			</dict>
 			<key>description</key>
-			<string>Keyword that triggers the project search</string>
+			<string>Keyword that opens the project in a new Ghostty window</string>
 			<key>label</key>
-			<string>Keyword</string>
+			<string>Keyword (Ghostty)</string>
 			<key>type</key>
 			<string>textfield</string>
 			<key>variable</key>
 			<string>keyword</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>ccr</string>
+				<key>placeholder</key>
+				<string>ccr</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>Keyword that opens the project as a new Rex session</string>
+			<key>label</key>
+			<string>Keyword (Rex)</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>keyword_rex</string>
 		</dict>
 		<dict>
 			<key>config</key>
@@ -203,39 +325,13 @@ Requirements: the claude CLI on your PATH, plus Ghostty 1.3 or newer or Rex 1.0 
 			<key>variable</key>
 			<string>PROJECTS_DIR</string>
 		</dict>
-		<dict>
-			<key>config</key>
-			<dict>
-				<key>default</key>
-				<string>ghostty</string>
-				<key>pairs</key>
-				<array>
-					<array>
-						<string>Ghostty</string>
-						<string>ghostty</string>
-					</array>
-					<array>
-						<string>Rex</string>
-						<string>rex</string>
-					</array>
-				</array>
-			</dict>
-			<key>description</key>
-			<string>Terminal app that opens the project window</string>
-			<key>label</key>
-			<string>Terminal</string>
-			<key>type</key>
-			<string>popupbutton</string>
-			<key>variable</key>
-			<string>TERMINAL</string>
-		</dict>
 	</array>
 	<key>variables</key>
 	<dict/>
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.3</string>
+	<string>1.4</string>
 	<key>webaddress</key>
 	<string>https://github.com/kirilldotdesign/alfred-claude-code-projects</string>
 </dict>

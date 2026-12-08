@@ -1,7 +1,8 @@
 # alfred-claude-code-projects
 
-Alfred-Workflow „Claude Code Projects“ (Stichwort bei Kirill `cc`, Standard `ccp`): Projektordner fuzzy suchen → neues
-Terminal-Fenster (Ghostty oder Rex, Workflow-Konfig `TERMINAL`) + `claude`. Kirill lokal: Rex. Nutzer-Doku: README.md (englisch, für GitHub).
+Alfred-Workflow „Claude Code Projects“ (Stichwort bei Kirill `cc`, Standard `ccp`): Projektordner fuzzy suchen → zwei Stichwörter: `keyword` → neues Ghostty-Fenster, `keyword_rex` → neue Rex-Sitzung (benannt nach Ordner, im zuletzt
+benutzten Rex-Fenster) + `claude`. Kirill lokal: `cc` = Ghostty, `rx` = Rex. filter.py bekommt das Terminal als 2. Argument
+und reicht es als Item-Variable `TERM_APP` an open.sh weiter. Nutzer-Doku: README.md (englisch, für GitHub).
 
 ## Aufbau
 - `src/` = der Workflow selbst. **Der installierte Workflow ist ein Symlink hierauf**
@@ -16,17 +17,18 @@ Terminal-Fenster (Ghostty oder Rex, Workflow-Konfig `TERMINAL`) + `claude`. Kiri
 - Script Filter `argumenttype` muss 0 (Argument erforderlich) bleiben, sonst mischt Alfred eigene Treffer unter.
 - `src/prefs.plist` = Kirills lokale Konfig (keyword=cc); gitignored, build.sh packt sie nicht ein.
 
-- Rex: `new session` per AppleScript öffnet KEIN Fenster, sondern schaltet das zuletzt benutzte Fenster um.
-  Deshalb: Aktion `client.window.new` per AppleScript `perform` → neue Sitzung per `rex ls --json`-Diff finden →
-  `rex session rename` → `rex send`. Client-Aktionen über die CLI (`rex -C … do`) brauchen „Remote Control“ in den
+- Rex: `new session` per AppleScript öffnet KEIN Fenster, sondern schaltet das zuletzt benutzte Fenster um — das ist
+  seit v1.4 gewollt (Kirill: eine Sitzung pro Projekt, Übersicht in der Seitenleiste). v1.3 machte stattdessen
+  `client.window.new` + `rex ls`-Diff + `rex session rename`; verworfen. Client-Aktionen über die CLI (`rex -C … do`) brauchen „Remote Control“ in den
   Rex-Settings, AppleScript `perform` nicht. Endet eine Sitzung, bleibt das Fenster offen und zeigt eine andere
   Sitzung; Fenster schließen = ⇧⌘W (⌥⌘W schließt den Tab).
-- Die Finder-Quick-Action `~/Library/Services/In Rex öffnen.workflow` ruft `src/open.sh` mit `TERMINAL=rex` auf.
+- Die Finder-Quick-Action `~/Library/Services/In Rex öffnen.workflow` ruft `src/open.sh` mit `TERM_APP=rex` auf.
 
 ## Release
 Version in `src/info.plist` hochzählen → `./build.sh` → `gh release create v<version> dist/*.alfredworkflow`.
 
 ## Stand
+- 08.12.2026: v1.4 = zwei Stichwörter statt Terminal-Popup (ccp Ghostty, ccr Rex); Rex = Sitzung statt Fenster; GitHub-Release v1.4.
 - 06.12.2026: v1.3 = Terminal wählbar (Ghostty/Rex), Kirill auf Rex umgestellt; GitHub-Release v1.3.
 - 21.09.2026: GitHub public (`kirilldotdesign/alfred-claude-code-projects`), Release v1.1.
 - 22.09.2026: v1.2 = AppleScript statt ⌘N (Tipp von FireFingers21 im Forum), keine Accessibility-Berechtigung mehr nötig.

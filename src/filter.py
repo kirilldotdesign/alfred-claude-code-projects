@@ -58,6 +58,7 @@ def score(needle, haystack):
 
 def main():
     query = (sys.argv[1] if len(sys.argv) > 1 else "").strip()
+    app = sys.argv[2] if len(sys.argv) > 2 else "ghostty"
     results = []
     for name, path in candidates():
         s = score(query, name)
@@ -78,22 +79,22 @@ def main():
             "subtitle": sub,
             "arg": path,
             "icon": {"type": "fileicon", "path": path},
-            "variables": {"mode": "new"},
+            "variables": {"mode": "new", "TERM_APP": app},
             "mods": {
                 "alt": {
                     "subtitle": "Resume last session (claude --continue)",
                     "arg": path,
-                    "variables": {"mode": "continue"},
+                    "variables": {"mode": "continue", "TERM_APP": app},
                 },
                 "cmd": {
                     "subtitle": "Reveal in Finder",
                     "arg": path,
-                    "variables": {"mode": "finder"},
+                    "variables": {"mode": "finder", "TERM_APP": app},
                 },
                 "ctrl": {
                     "subtitle": "Open a terminal here (without Claude)",
                     "arg": path,
-                    "variables": {"mode": "shell"},
+                    "variables": {"mode": "shell", "TERM_APP": app},
                 },
             },
         })

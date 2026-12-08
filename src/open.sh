@@ -1,16 +1,17 @@
 #!/bin/bash
-# Opens the selected project folder in a NEW terminal window and starts Claude Code.
+# Opens the selected project folder in a new Ghostty window or a new Rex session and starts Claude Code.
 #
-# TERMINAL (workflow configuration) picks the app: "ghostty" (default) or "rex".
+# TERM_APP (set per keyword by filter.py) picks the app: "ghostty" (default) or "rex".
 #
 # Ghostty >= 1.3 has an AppleScript dictionary: "new window with configuration"
 # takes a working directory and an initial input, so no keystrokes and no
 # Accessibility permission are needed. Older Ghostty falls back to the
 # System Events route (activate, Cmd-N, type the command).
 #
-# Rex: "New Window" creates a window that shows a fresh session. The script
-# finds that session with the rex CLI, names it after the project folder and
-# types the command into its shell. No Accessibility permission needed.
+# Rex: every project becomes its own Rex session, named after the folder,
+# shown in the Rex window you used last (AppleScript "new session ... at").
+# The command is typed into the session's shell with the rex CLI, so the
+# shell stays when Claude exits. No Accessibility permission needed.
 dir="$1"
 [ -d "$dir" ] || exit 1
 
@@ -36,43 +37,44 @@ open_rex() {
   [ -x "$rex" ] || rex="/Applications/Rex.app/Contents/Helpers/Rex Server.rex/Contents/MacOS/rex"
   [ -x "$rex" ] || return 1
 
-  sessions() { "$rex" ls --json 2>/dev/null | /usr/bin/python3 -c \
-    'import json,sys; d=json.load(sys.stdin); d=d.get("sessions",d) if isinstance(d,dict) else d; print("\n".join(s.get("session_id") or s.get("id") for s in d))' 2>/dev/null | sort; }
+  labels() { "$rex" ls --json 2>/dev/null | /usr/bin/python3 -c \
+    'import json,sys; print("\n".join(s.get("label","") for s in json.load(sys.stdin).get("sessions",[])))' 2>/dev/null; }
 
-  pgrep -xq Rex || { open -a Rex; sleep 1.5; }
-  local before after sid i
-  before=$(sessions)
-  osascript -e 'tell application "Rex"' \
-            -e 'perform (first action whose id is "client.window.new")' \
-            -e 'activate' \
-            -e 'end tell' >/dev/null || return 1
+  if ! pgrep -xq Rex; then
+    open -a Rex
+    local i
+    for i in $(seq 1 50); do "$rex" ls >/dev/null 2>&1 && break; sleep 0.1; done
+  fi
 
-  # Wait for the window's new session to show up on the server.
+  # Session named after the folder; add a number if that name is taken.
+  local base name n taken
+  base=$(basename "$dir")
+  name="$base"
+  taken=$(labels)
+  n=2
+  while printf '%s\n' "$taken" | grep -qxF "$name"; do
+    name="$base-$n"; n=$((n + 1))
+  done
+
+  osascript \
+    -e 'on run argv' \
+    -e 'tell application "Rex"' \
+    -e 'new session named (item 1 of argv) at (item 2 of argv)' \
+    -e 'activate' \
+    -e 'end tell' \
+    -e 'end run' \
+    "$name" "$dir" >/dev/null || return 1
+
+  [ -z "$cmd" ] && return 0
+  local i
   for i in $(seq 1 30); do
-    after=$(sessions)
-    sid=$(comm -13 <(echo "$before") <(echo "$after") | head -1)
-    [ -n "$sid" ] && break
+    "$rex" send -s "$name" "$cmd"$'\n' >/dev/null 2>&1 && return 0
     sleep 0.1
   done
-  [ -n "$sid" ] || return 1
-
-  # Name the session after the folder; add a number if that name is taken.
-  local name n
-  name=$(basename "$dir")
-  "$rex" session rename "$sid" "$name" >/dev/null 2>&1 || {
-    for n in 2 3 4 5 6 7 8 9; do
-      "$rex" session rename "$sid" "$name-$n" >/dev/null 2>&1 && break
-    done
-  }
-
-  local q line
-  q="'${dir//\'/\'\\\'\'}'"
-  line="cd $q"
-  [ -n "$cmd" ] && line="$line && $cmd"
-  "$rex" send -s "$sid" "$line"$'\n' >/dev/null
+  return 1
 }
 
-if [ "${TERMINAL:-ghostty}" = "rex" ]; then
+if [ "${TERM_APP:-ghostty}" = "rex" ]; then
   open_rex
   exit $?
 fi
